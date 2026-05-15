@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giám sát điện năng</title>
+    <style>
+        body { font-family: Arial; background: #1a1a2e; color: white;
+               display: flex; justify-content: center; padding: 40px; }
+        .card { background: #16213e; border-radius: 16px; padding: 30px;
+                width: 350px; box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+        h2   { text-align: center; color: #00d4ff; margin-bottom: 30px; }
+        .row { display: flex; justify-content: space-between;
+               align-items: center; padding: 15px 0;
+               border-bottom: 1px solid #0f3460; }
+        .label { color: #aaa; font-size: 14px; }
+        .value { font-size: 28px; font-weight: bold; color: #00d4ff; }
+        .unit  { font-size: 14px; color: #aaa; margin-left: 4px; }
+        .status { text-align: center; margin-top: 20px;
+                  font-size: 12px; color: #666; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>⚡ Giám sát điện năng</h2>
+
+    <div class="row">
+        <span class="label">Điện áp</span>
+        <div><span class="value" id="voltage">--</span>
+             <span class="unit">V</span></div>
+    </div>
+    <div class="row">
+        <span class="label">Dòng điện</span>
+        <div><span class="value" id="current">--</span>
+             <span class="unit">A</span></div>
+    </div>
+    <div class="row" style="border:none">
+        <span class="label">Công suất</span>
+        <div><span class="value" id="power">--</span>
+             <span class="unit">W</span></div>
+    </div>
+
+    <div class="status" id="status">Đang kết nối...</div>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<script>
+    const firebaseConfig = {
+        apiKey:      "AIzaSyBkzUaBqLd8BwbkvuNCH3quX-i6EQS-9bQ",
+        databaseURL: "https://readelec-cd204-default-rtdb.asia-southeast1.firebasedatabase.app"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    /* Lắng nghe thay đổi realtime */
+    db.ref("/sensor").on("value", snap => {
+        const d = snap.val();
+        if (!d) return;
+
+        document.getElementById("voltage").textContent = d.voltage.toFixed(1);
+        document.getElementById("current").textContent = d.current.toFixed(3);
+        document.getElementById("power").textContent   = d.power.toFixed(1);
+        document.getElementById("status").textContent  =
+            "Cập nhật lúc: " + new Date().toLocaleTimeString("vi-VN");
+    });
+</script>
+</body>
+</html>
